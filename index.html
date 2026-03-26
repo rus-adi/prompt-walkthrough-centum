@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centum Stack — Student Prompt Walkthrough</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --panel:#ffffff;
+      --ink:#17324d;
+      --muted:#5f7288;
+      --line:#dbe4ee;
+      --accent:#2161d5;
+      --accent-2:#17a398;
+      --accent-3:#f59f00;
+      --soft-blue:#eaf2ff;
+      --soft-green:#e9fbf7;
+      --soft-amber:#fff6e1;
+      --soft-rose:#fff0f2;
+      --shadow:0 18px 40px rgba(19,41,61,.10);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 700px at 100% -10%, rgba(33,97,213,.10), transparent 55%),
+        radial-gradient(900px 600px at -5% 100%, rgba(23,163,152,.08), transparent 50%),
+        var(--bg);
+      color:var(--ink);
+    }
+    .app{
+      min-height:100vh;
+      display:grid;
+      grid-template-columns: 300px 1fr;
+      gap:24px;
+      padding:24px;
+    }
+    .sidebar{
+      background:rgba(255,255,255,.72);
+      backdrop-filter: blur(12px);
+      border:1px solid rgba(255,255,255,.6);
+      box-shadow:var(--shadow);
+      border-radius:24px;
+      padding:24px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      position:sticky;
+      top:24px;
+      height:calc(100vh - 48px);
+      overflow:auto;
+    }
+    .brand{
+      border-bottom:1px solid var(--line);
+      padding-bottom:18px;
+    }
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      background:var(--soft-blue);
+      color:var(--accent);
+      font-weight:700;
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      border-radius:999px;
+      padding:8px 12px;
+    }
+    .brand h1{
+      margin:14px 0 8px;
+      font-size:24px;
+      line-height:1.15;
+      letter-spacing:-0.02em;
+    }
+    .brand p{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.55;
+    }
+    .progress-shell{
+      margin-top:4px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .progress-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .progress-bar{
+      height:10px;
+      background:#edf2f7;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid #e3e9f0;
+    }
+    .progress-fill{
+      height:100%;
+      background:linear-gradient(90deg, var(--accent), #5b8cff);
+      width:0%;
+      border-radius:999px;
+      transition:width .28s ease;
+    }
+    .nav-group{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .nav-label{
+      font-size:11px;
+      letter-spacing:.12em;
+      color:#7e8ea0;
+      text-transform:uppercase;
+      padding:0 10px 4px;
+      font-weight:700;
+    }
+    .nav-link{
+      width:100%;
+      border:1px solid transparent;
+      border-radius:16px;
+      background:transparent;
+      color:var(--ink);
+      padding:12px 12px;
+      text-align:left;
+      cursor:pointer;
+      transition:.18s ease;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+    }
+    .nav-link:hover{background:#f7fbff;border-color:#e2ebf6}
+    .nav-link.active{
+      background:linear-gradient(180deg, #ffffff, #f7fbff);
+      border-color:#cfe0ff;
+      box-shadow:0 8px 18px rgba(33,97,213,.12);
+    }
+    .nav-num{
+      flex:0 0 auto;
+      width:30px;height:30px;border-radius:999px;
+      display:grid;place-items:center;
+      background:#eef4ff;color:var(--accent);
+      font-weight:800;font-size:13px;
+      margin-top:1px;
+    }
+    .nav-link.active .nav-num{
+      background:var(--accent);
+      color:#fff;
+    }
+    .nav-copy{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+    }
+    .nav-copy strong{
+      font-size:14px;
+      line-height:1.25;
+    }
+    .nav-copy span{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .sidebar-tip{
+      margin-top:auto;
+      background:linear-gradient(180deg, var(--soft-green), #fff);
+      border:1px solid #ccefe8;
+      border-radius:18px;
+      padding:16px;
+      font-size:13px;
+      line-height:1.55;
+      color:#24594f;
+    }
+    .main{
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+    .topbar{
+      background:rgba(255,255,255,.72);
+      backdrop-filter: blur(12px);
+      border:1px solid rgba(255,255,255,.6);
+      box-shadow:var(--shadow);
+      border-radius:24px;
+      padding:16px 22px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+    }
+    .topbar h2{
+      margin:0;
+      font-size:24px;
+      letter-spacing:-0.02em;
+    }
+    .topbar p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .controls{
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .btn{
+      border:none;
+      border-radius:14px;
+      padding:12px 16px;
+      font-weight:700;
+      font-size:14px;
+      cursor:pointer;
+      transition:.18s ease;
+      box-shadow:none;
+    }
+    .btn.primary{
+      background:linear-gradient(180deg, var(--accent), #154fb7);
+      color:#fff;
+    }
+    .btn.secondary{
+      background:#eef4fb;
+      color:var(--ink);
+      border:1px solid #d8e3ef;
+    }
+    .btn.ghost{
+      background:#fff;
+      color:var(--ink);
+      border:1px solid #dde6f0;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .slide{
+      display:none;
+      animation:fade .28s ease;
+    }
+    .slide.active{display:block}
+    @keyframes fade{
+      from{opacity:0;transform:translateY(8px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    .hero{
+      background:rgba(255,255,255,.76);
+      backdrop-filter: blur(12px);
+      border:1px solid rgba(255,255,255,.6);
+      box-shadow:var(--shadow);
+      border-radius:28px;
+      padding:30px;
+      margin-bottom:18px;
+    }
+    .hero-meta{
+      display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px; border-radius:999px;
+      background:var(--soft-blue);
+      color:var(--accent);
+      font-weight:700; font-size:12px;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+    }
+    .chip.green{background:var(--soft-green); color:#1f7d73}
+    .chip.amber{background:var(--soft-amber); color:#a86c00}
+    .hero h3{
+      margin:0 0 10px;
+      font-size:34px;
+      line-height:1.1;
+      letter-spacing:-0.03em;
+    }
+    .hero p{
+      margin:0;
+      font-size:17px;
+      line-height:1.7;
+      color:#41566d;
+      max-width:1000px;
+    }
+    .metrics{
+      margin-top:20px;
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap:14px;
+    }
+    .metric{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+    }
+    .metric label{
+      display:block;
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      color:#7b8ca0;
+      font-weight:800;
+      margin-bottom:8px;
+    }
+    .metric strong{
+      display:block;
+      font-size:16px;
+      line-height:1.4;
+      color:var(--ink);
+    }
+    .content-grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:18px;
+    }
+    .card{
+      background:rgba(255,255,255,.82);
+      backdrop-filter: blur(12px);
+      border:1px solid rgba(255,255,255,.7);
+      box-shadow:var(--shadow);
+      border-radius:24px;
+      padding:22px;
+      min-width:0;
+    }
+    .card h4{
+      margin:0 0 14px;
+      font-size:19px;
+      letter-spacing:-0.01em;
+    }
+    .card p{
+      margin:0 0 12px;
+      color:#486075;
+      line-height:1.65;
+      font-size:15px;
+    }
+    .two-col{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+      gap:14px;
+    }
+    .mini{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+    }
+    .mini h5{
+      margin:0 0 10px;
+      font-size:15px;
+      color:var(--ink);
+    }
+    ul.clean{
+      margin:0;
+      padding-left:18px;
+      display:grid;
+      gap:10px;
+      color:#486075;
+      line-height:1.6;
+      font-size:15px;
+    }
+    .compare{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:14px;
+    }
+    .compare .pane{
+      border-radius:18px;
+      padding:16px;
+      border:1px solid var(--line);
+    }
+    .pane.weak{background:var(--soft-rose)}
+    .pane.strong{background:var(--soft-green)}
+    .pane h5{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+    .quote{
+      background:#0f2035;
+      color:#e8f0fb;
+      border-radius:18px;
+      padding:18px;
+      font-size:15px;
+      line-height:1.7;
+      white-space:pre-wrap;
+      border:1px solid rgba(255,255,255,.08);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .quote.light{
+      background:#f8fbff;
+      color:#1c3552;
+      border:1px solid #dce8f8;
+    }
+    .stack{display:grid; gap:14px}
+    .formula{
+      display:grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap:12px;
+    }
+    .formula .step{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+    }
+    .step .tag{
+      display:inline-block;
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.1em;
+      color:var(--accent);
+      font-weight:800;
+      margin-bottom:8px;
+    }
+    .step strong{display:block; font-size:15px; margin-bottom:6px}
+    .step span{color:var(--muted); font-size:13px; line-height:1.5}
+    .builder{
+      display:grid;
+      gap:16px;
+    }
+    .builder-grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:14px;
+    }
+    .field{
+      display:grid; gap:8px;
+    }
+    .field label{
+      font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#6d7f92;
+    }
+    .field input, .field select, .field textarea{
+      width:100%;
+      border-radius:16px;
+      border:1px solid #d9e4ef;
+      background:#fff;
+      padding:12px 14px;
+      font:inherit;
+      color:var(--ink);
+      outline:none;
+    }
+    .field textarea{min-height:90px; resize:vertical}
+    .helper{
+      font-size:13px;
+      color:var(--muted);
+      margin-top:-2px;
+    }
+    .inline-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .copy-note{
+      font-size:13px;
+      color:var(--muted);
+    }
+    .ladder{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .pill{
+      border:1px solid #dce7f2;
+      background:#fff;
+      color:var(--ink);
+      border-radius:999px;
+      padding:10px 14px;
+      font-weight:700;
+      font-size:14px;
+      cursor:pointer;
+    }
+    .pill.active{background:var(--accent); color:#fff; border-color:var(--accent)}
+    .subject-tabs{
+      display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;
+    }
+    .subject-panel{display:none}
+    .subject-panel.active{display:block}
+    .accent-box{
+      border-left:4px solid var(--accent-2);
+      background:#f7fffd;
+      border-radius:18px;
+      padding:18px;
+      border:1px solid #d7f4ee;
+    }
+    .list-table{
+      display:grid;
+      gap:12px;
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 170px 1fr;
+      gap:14px;
+      padding:14px 16px;
+      border-radius:18px;
+      background:#fff;
+      border:1px solid var(--line);
+    }
+    .row strong{font-size:14px}
+    .routine{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap:12px;
+    }
+    .routine .mini{padding:16px}
+    .check-grid{
+      display:grid;
+      gap:10px;
+      margin-top:10px;
+    }
+    .check-item{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      padding:12px 14px;
+      border-radius:16px;
+      background:#fff;
+      border:1px solid var(--line);
+    }
+    .check-item input{margin-top:2px}
+    .playbook{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:14px;
+    }
+    .playbook textarea{
+      min-height:150px;
+    }
+    .footer-nav{
+      margin-top:18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+    }
+    .kbd{
+      display:inline-grid;
+      place-items:center;
+      min-width:28px;
+      height:28px;
+      padding:0 8px;
+      border-radius:8px;
+      border:1px solid #dbe4ee;
+      background:#fff;
+      font-size:13px;
+      font-weight:700;
+      color:#60758b;
+    }
+    .appendix-grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:14px;
+    }
+    .stem-list{
+      display:grid;
+      gap:10px;
+    }
+    .stem{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px 16px;
+      display:flex;
+      gap:10px;
+      justify-content:space-between;
+      align-items:flex-start;
+      font-size:14px;
+      color:#385067;
+    }
+    .tiny-copy{
+      border:none; background:#eef4fb; color:var(--accent); padding:8px 10px; border-radius:12px; font-weight:700; cursor:pointer;
+    }
+    .score-pill{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:34px;
+      height:34px;
+      border-radius:999px;
+      background:#eef4ff;
+      color:var(--accent);
+      font-weight:800;
+      font-size:14px;
+      flex:0 0 auto;
+    }
+    .coach-box{
+      background:linear-gradient(180deg, #ffffff, #fbfdff);
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:18px;
+    }
+    @media (max-width: 1200px){
+      .content-grid{grid-template-columns: 1fr}
+      .formula{grid-template-columns: repeat(2, minmax(0, 1fr))}
+      .playbook{grid-template-columns: 1fr}
+      .routine{grid-template-columns: repeat(2, minmax(0, 1fr))}
+    }
+    @media (max-width: 960px){
+      .app{grid-template-columns:1fr; padding:16px}
+      .sidebar{position:relative; top:auto; height:auto}
+      .builder-grid,.two-col,.compare,.appendix-grid{grid-template-columns:1fr}
+      .formula{grid-template-columns:1fr}
+      .row{grid-template-columns:1fr}
+    }
+
+    .toast{
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      z-index:999;
+      background:rgba(23,50,77,.96);
+      color:#fff;
+      padding:12px 14px;
+      border-radius:14px;
+      box-shadow:0 18px 40px rgba(19,41,61,.18);
+      font-size:14px;
+      line-height:1.4;
+      opacity:0;
+      transform:translateY(10px);
+      pointer-events:none;
+      transition:opacity .18s ease, transform .18s ease;
+      max-width:min(92vw, 340px);
+    }
+    .toast.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="eyebrow">Centum Stack · Student Learning Guide</div>
+        <h1>Interactive Prompt Walkthrough</h1>
+        <p>Slide through the same teaching sequence as the DOCX, but in a student-friendly webpage with prompt previews, builders, and copy-ready examples.</p>
+      </div>
+
+      <div class="progress-shell">
+        <div class="progress-top">
+          <span id="progressLabel">Start here</span>
+          <strong id="progressCount">1 / 10</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Walkthrough map</div>
+
+        <button class="nav-link active" data-slide="0">
+          <div class="nav-num">0</div>
+          <div class="nav-copy"><strong>Overview</strong><span>Big idea, outcomes, pacing, teacher role</span></div>
+        </button>
+        <button class="nav-link" data-slide="1">
+          <div class="nav-num">1</div>
+          <div class="nav-copy"><strong>Prompt mindset</strong><span>Use AI like a coach, not a shortcut</span></div>
+        </button>
+        <button class="nav-link" data-slide="2">
+          <div class="nav-num">2</div>
+          <div class="nav-copy"><strong>The 5-part formula</strong><span>Role, context, task, rules, output</span></div>
+        </button>
+        <button class="nav-link" data-slide="3">
+          <div class="nav-num">3</div>
+          <div class="nav-copy"><strong>Math help ladder</strong><span>Hint → example → check work → quiz me</span></div>
+        </button>
+        <button class="nav-link" data-slide="4">
+          <div class="nav-num">4</div>
+          <div class="nav-copy"><strong>Other subjects</strong><span>English, science, humanities, projects</span></div>
+        </button>
+        <button class="nav-link" data-slide="5">
+          <div class="nav-num">5</div>
+          <div class="nav-copy"><strong>Start a subject chat</strong><span>Build a reusable chat starter</span></div>
+        </button>
+        <button class="nav-link" data-slide="6">
+          <div class="nav-num">6</div>
+          <div class="nav-copy"><strong>Self-quizzes</strong><span>Move from help to proof of learning</span></div>
+        </button>
+        <button class="nav-link" data-slide="7">
+          <div class="nav-num">7</div>
+          <div class="nav-copy"><strong>Workshop mode</strong><span>Independent use + teacher facilitation</span></div>
+        </button>
+        <button class="nav-link" data-slide="8">
+          <div class="nav-num">8</div>
+          <div class="nav-copy"><strong>Prompt playbook</strong><span>Final challenge + personal library</span></div>
+        </button>
+        <button class="nav-link" data-slide="9">
+          <div class="nav-num">9</div>
+          <div class="nav-copy"><strong>Quick stems appendix</strong><span>Copy-ready stems for help and checkpoints</span></div>
+        </button>
+      </div>
+
+      <div class="sidebar-tip">
+        <strong>Teacher note:</strong> this is still not an AI app. It is a static walkthrough for modeling how students can build better prompts themselves before or alongside the future prompt generator.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2 id="slideTitle">Overview</h2>
+          <p id="slideSubtitle">The student-facing logic behind your future prompt generator app.</p>
+        </div>
+        <div class="controls">
+          <button class="btn secondary" id="prevTop">← Previous</button>
+          <button class="btn primary" id="nextTop">Next →</button>
+        </div>
+      </div>
+
+      <!-- Slide 0 -->
+      <section class="slide active" data-title="Overview" data-subtitle="Big idea, outcomes, and rollout structure.">
+        <div class="hero">
+          <div class="hero-meta">
+            <div class="chip">Centum Stack</div>
+            <div class="chip green">Teacher-led rollout</div>
+            <div class="chip amber">8 lessons · 4 workshops · 2-week mini-unit</div>
+          </div>
+          <h3>How to Build Strong Prompts for Learning</h3>
+          <p>A good prompt does not ask for shortcuts. It asks for the <strong>right kind of help at the right moment</strong>. By the end of this walkthrough, students should be able to start a subject chat, ask for hints, check their work, request a self-quiz, and reset a drifting chat on their own.</p>
+
+          <div class="metrics">
+            <div class="metric">
+              <label>Students learn</label>
+              <strong>How to ask better questions</strong>
+            </div>
+            <div class="metric">
+              <label>Teachers model</label>
+              <strong>Coach-like AI use, not answer-chasing</strong>
+            </div>
+            <div class="metric">
+              <label>Centum Stack supports</label>
+              <strong>Safe, independent academic routines</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <h4>By the end, students should be able to…</h4>
+            <ul class="clean">
+              <li>Explain the difference between a weak prompt and a strong learning prompt.</li>
+              <li>Use a simple prompt formula without needing the app every time.</li>
+              <li>Ask for hints, examples, checks, or quizzes instead of asking for the answer.</li>
+              <li>Start and maintain a subject chat that stays useful over time.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>Teacher role during the rollout</h4>
+            <ul class="clean">
+              <li>Model the language out loud before students type anything.</li>
+              <li>Show strong and weak examples side by side.</li>
+              <li>Pause students when prompts are vague, shortcut-seeking, or missing context.</li>
+              <li>Use checkpoints so students prove learning after getting help.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h4>Lesson map</h4>
+          <div class="two-col">
+            <div class="mini"><h5>1 · Prompt mindset + safe use</h5><p>25–35 min · output: class anchor chart</p></div>
+            <div class="mini"><h5>2 · The 5-part prompt formula</h5><p>30–40 min · output: fill-in prompt frame</p></div>
+            <div class="mini"><h5>3 · Math help ladder</h5><p>35–45 min · output: three math prompts</p></div>
+            <div class="mini"><h5>4 · Other subjects</h5><p>35–45 min · output: one prompt per subject</p></div>
+            <div class="mini"><h5>5 · Start a subject chat</h5><p>25–35 min · output: reusable chat starter</p></div>
+            <div class="mini"><h5>6 · Self-quizzes + checkpoints</h5><p>30–40 min · output: quiz-style prompt set</p></div>
+            <div class="mini"><h5>7 · Independent workshop</h5><p>35–45 min · output: a solved real task</p></div>
+            <div class="mini"><h5>8 · Reflection + transfer</h5><p>20–30 min · output: personal prompt playbook</p></div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <div class="copy-note">Tip: use <span class="kbd">←</span> <span class="kbd">→</span> to move slide to slide.</div>
+          <button class="btn primary next-btn">Start lesson 1 →</button>
+        </div>
+      </section>
+
+      <!-- Slide 1 -->
+      <section class="slide" data-title="Lesson 1 · Prompt mindset" data-subtitle="Use AI like a coach, not a shortcut.">
+        <div class="hero">
+          <div class="hero-meta">
+            <div class="chip">Suggested time · 25–35 min</div>
+            <div class="chip green">Students leave with: support vs shortcut mindset</div>
+          </div>
+          <h3>Use AI like a coach, not a shortcut</h3>
+          <p>This first lesson sets the tone. Students learn that a strong prompt asks for support, clarity, feedback, or practice — not just the final answer.</p>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <h4>Five student rules</h4>
+            <ul class="clean">
+              <li>Try the task yourself before asking for help.</li>
+              <li>Ask for a hint before asking for a full example.</li>
+              <li>If you share your work, ask the tool to find the first mistake only.</li>
+              <li>After getting help, solve one fresh item by yourself.</li>
+              <li>If you are stuck for too long, ask a teacher, guide, or partner.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>Quick class discussion</h4>
+            <ul class="clean">
+              <li>Why is “Do this for me” a weak prompt?</li>
+              <li>What kind of help actually makes you smarter?</li>
+              <li>How would you know if a chat is helping you learn versus helping you avoid thinking?</li>
+              <li>When should a human step in?</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h4>Weak vs strong prompt</h4>
+          <div class="compare">
+            <div class="pane weak">
+              <h5>Weak prompt</h5>
+              <p>“What is the answer to number 7?”</p>
+              <p>“Write my paragraph for me.”</p>
+            </div>
+            <div class="pane strong">
+              <h5>Strong prompt</h5>
+              <p>“Do not solve number 7. Give me one hint about the first step.”</p>
+              <p>“Help me plan my paragraph by giving me a strong topic sentence and three questions I should answer.”</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h4>Student checkpoint</h4>
+          <div class="stack">
+            <div class="mini">One strong way to use AI is…</div>
+            <div class="mini">One weak way to use AI is…</div>
+            <div class="mini">A moment when I should ask a human is…</div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn secondary prev-btn">← Previous</button>
+          <button class="btn primary next-btn">Next lesson →</button>
+        </div>
+      </section>
+
+      <!-- Slide 2 -->
+      <section class="slide" data-title="Lesson 2 · The 5-part prompt formula" data-subtitle="Students can write a complete prompt using a repeatable structure.">
+        <div class="hero">
+          <div class="hero-meta">
+            <div class="chip">Suggested time · 30–40 min</div>
+            <div class="chip green">Students leave with: a complete prompt structure</div>
+          </div>
+          <h3>The 5-part prompt formula</h3>
+          <p>The formula below is the backbone of the later prompt generator app. Students should first learn to build it by hand so they understand what each part is doing.</p>
+        </div>
+
+        <div class="card">
+          <h4>The formula</h4>
+          <div class="formula">
+            <div class="step"><div class="tag">Role</div><strong>Who should the tool act like?</strong><span>Math coach, writing coach, project guide.</span></div>
+            <div class="step"><div class="tag">Context</div><strong>What am I studying right now?</strong><span>Grade, topic, unit, text, skill.</span></div>
+            <div class="step"><div class="tag">Task</div><strong>What do I want help with?</strong><span>Get unstuck, revise, explain, quiz me.</span></div>
+            <div class="step"><div class="tag">Rules</div><strong>How should it help?</strong><span>Do not give the answer; find first mistake only; keep it short.</span></div>
+            <div class="step"><div class="tag">Output</div><strong>How should the answer come back?</strong><span>Bullets, steps, one question at a time, end with next step.</span></div>
+          </div>
+        </div>
+
+        <div class="content-grid" style="margin-top:18px">
+          <div class="card">
+            <h4>Build a prompt by hand</h4>
+            <div class="builder">
+              <div class="builder-grid">
+                <div class="field">
+                  <label for="l2-role">Role</label>
+                  <select id="l2-role">
+                    <option>middle-school math coach</option>
+                    <option>writing coach</option>
+                    <option>science coach</option>
+                    <option>project and inquiry coach</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="l2-grade">Grade + context</label>
+                  <input id="l2-grade" value="I am in grade 7 studying geometry and circles." />
+                </div>
+                <div class="field">
+                  <label for="l2-task">Task</label>
+                  <input id="l2-task" value="Help me understand what pi means and how it shows up in circle problems." />
+                </div>
+                <div class="field">
+                  <label for="l2-rules">Rules</label>
+                  <input id="l2-rules" value="Do not give me everything at once. Give me one short explanation, then one example, then one question." />
+                </div>
+                <div class="field" style="grid-column:1 / -1">
+                  <label for="l2-output">Output style</label>
+                  <input id="l2-output" value="Please answer in simple steps and end with my next step." />
+                </div>
+              </div>
+              <div class="inline-actions">
+                <button class="btn secondary" onclick="resetLesson2()">Reset example</button>
+                <button class="btn primary" onclick="copyPrompt('lesson2Prompt')">Copy prompt</button>
+              </div>
+              <div class="quote" id="lesson2Prompt"></div>
+              <div class="copy-note">Teacher move: invite students to say each part out loud before they type it.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Student fill-in frame</h4>
+            <div class="quote light">You are my ____________________ coach.
+I am in grade ______ studying ____________________.
+Right now I am working on ____________________.
+Help me ____________________.
+Do not ____________________. Instead, ____________________.
+Please answer in ____________________ format and end with my next step.</div>
+
+            <div class="mini" style="margin-top:14px">
+              <h5>Try one by yourself</h5>
+              <p>My role phrase will be…</p>
+              <p>My context sentence will be…</p>
+              <p>My rule sentence will be…</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn secondary prev-btn">← Previous</button>
+          <button class="btn primary next-btn">Next lesson →</button>
+        </div>
+      </section>
+
+      <!-- Slide 3 -->
+      <section class="slide" data-title="Lesson 3 · The math help ladder" data-subtitle="Ask for the right kind of math help in the right order.">
+        <div class="hero">
+          <div class="hero-meta">
+            <div class="chip">Suggested time · 35–45 min</div>
+            <div class="chip green">Students leave with: a structured math help sequence</div>
+          </div>
+          <h3>The math help ladder</h3>
+          <p>Students often jump straight from “I do not know” to “Give me the answer.” The math help ladder teaches a better progression: <strong>hint → similar example → check my work → quiz me</strong>.</p>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <h4>Pick the right level of help</h4>
+            <div class="ladder">
+              <button class="pill active" data-ladder="hint">1. Hint</button>
+              <button class="pill" data-ladder="example">2. Similar example</button>
+              <button class="pill" data-ladder="check">3. Check my work</button>
+              <button class="pill" data-ladder="quiz">4. Quiz me</button>
+            </div>
+            <div id="ladderContent" class="stack"></div>
+          </div>
+
+          <div class="card">
+            <h4>Math chat starter</h4>
+            <div class="quote light">You are my middle-school math coach. I am studying ____________________.
+My goal today is ____________________.
+Please help me in this order: first give one hint, then a similar example if needed, then check my work if I share it, then quiz me with one fresh problem.
+Do not give the final answer immediately. Keep the explanation clear, short, and step by step. End with my next step.</div>
+
+            <div class="mini" style="margin-top:14px">
+              <h5>Math workshop questions</h5>
+              <p>A good hint prompt for my current skill would be…</p>
+              <p>A good “check my work” prompt would be…</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h4>Example: pi and culture</h4>
+          <div class="accent-box">
+            <p><strong>Prompt preview</strong></p>
+            <div class="quote light">I am learning about pi. Help me understand why pi matters by connecting circles, measurement, architecture, art, or patterns to a culture, place, or tradition.
+Do not turn this into a long report. Give me 3 short culturally connected ways of seeing pi, then ask me which one I want to explore further, then give me one simple follow-up question or mini-problem.</div>
+            <div class="inline-actions" style="margin-top:12px">
+              <button class="btn primary" onclick="copyText(piCulturePrompt)">Copy example prompt</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn secondary prev-btn">← Previous</button>
+          <button class="btn primary next-btn">Next lesson →</button>
+        </div>
+      </section>
+
+      <!-- Slide 4 -->
+      <section class="slide" data-title="Lesson 4 · Prompt patterns for other subjects" data-subtitle="Apply the same logic to English, science, humanities, and projects.">
+        <div class="hero">
+          <div class="hero-meta">
+            <div class="chip">Suggested time · 35–45 min</div>
+            <div class="chip green">Students leave with: one prompt per subject</div>
+          </div>
+          <h3>Prompt patterns for other subjects</h3>
+          <p>The same structure works in every class. What changes is the <strong>kind of coach</strong> you ask for and the <strong>kind of support</strong> you need.</p>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <h4>Choose a subject</h4>
+            <div class="subject-tabs">
+              <button class="pill active subject-tab" data-target="englishPanel">English / writing</button>
+              <button class="pill subject-tab" data-target="sciencePanel">Science / humanities</button>
+              <button class="pill subject-tab" data-target="projectPanel">Projects</button>
+            </div>
+
+            <div class="subject-panel active" id="englishPanel">
+              <div class="list-table">
+                <div class="row"><strong>Best role</strong><div>Ask the tool to act like a <strong>writing coach</strong>, not a ghostwriter.</div></div>
+                <div class="row"><strong>Give context</strong><div>Name the assignment, audience, and the part you are stuck on.</div></div>
+                <div class="row"><strong>Ask for help with</strong><div>Outlines, stronger evidence, revision questions, or clarity feedback.</div></div>
+                <div class="row"><strong>Rule</strong><div>Preserve my voice and do not write the whole piece for me.</div></div>
+              </div>
+              <div class="quote light" style="margin-top:14px" id="englishPrompt">You are my writing coach for literary analysis.
+I am in grade 7 and I am working on a paragraph about theme.
+Help me think, plan, revise, and explain my ideas. Do not write the full piece for me.
+If I get stuck, ask me one thinking question at a time. If I paste a paragraph, give me feedback on clarity, evidence, and structure while keeping my voice.</div>
+              <div class="inline-actions" style="margin-top:12px"><button class="btn primary" onclick="copyPrompt('englishPrompt')">Copy prompt</button></div>
+            </div>
+
+            <div class="subject-panel" id="sciencePanel">
+              <div class="list-table">
+                <div class="row"><strong>Best role</strong><div>Ask for a simpler explanation, a comparison, or a concept connection.</div></div>
+                <div class="row"><strong>Give context</strong><div>Name the exact topic, experiment, or concept.</div></div>
+                <div class="row"><strong>Ask for help with</strong><div>A short self-quiz, a checklist, or one clearer example.</div></div>
+                <div class="row"><strong>Rule</strong><div>Keep the answer tied to the exact topic I am studying.</div></div>
+              </div>
+              <div class="quote light" style="margin-top:14px" id="sciencePrompt">You are my science learning coach.
+I am in grade 7 studying ecosystems and energy flow.
+Right now I need help understanding food webs and how energy moves.
+Explain it in simpler words, then compare it to something I already know, then ask me one short checkpoint question.
+Do not drift to a different science topic. End with my next step.</div>
+              <div class="inline-actions" style="margin-top:12px"><button class="btn primary" onclick="copyPrompt('sciencePrompt')">Copy prompt</button></div>
+            </div>
+
+            <div class="subject-panel" id="projectPanel">
+              <div class="list-table">
+                <div class="row"><strong>Best role</strong><div>Ask for a <strong>project and inquiry coach</strong>.</div></div>
+                <div class="row"><strong>Give context</strong><div>Name the real project, task, or research question.</div></div>
+                <div class="row"><strong>Ask for help with</strong><div>Breaking the task into next steps, a checklist, or guiding questions.</div></div>
+                <div class="row"><strong>Rule</strong><div>Do not do the project for me; keep the help connected to my real topic.</div></div>
+              </div>
+              <div class="quote light" style="margin-top:14px" id="projectPrompt">You are my project and inquiry coach. I am studying water systems in my community.
+Right now I need help with planning the next steps for our group project.
+Help me break the task into clear next steps. If needed, give me a checklist, a short model, or 3 guiding questions.
+Do not do the project for me. Keep the help connected to my actual topic and end with my next action.</div>
+              <div class="inline-actions" style="margin-top:12px"><button class="btn primary" onclick="copyPrompt('projectPrompt')">Copy prompt</button></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Cross-subject practice</h4>
+            <div class="mini">
+              <h5>English prompt idea</h5>
+              <p>One prompt I can use in English is…</p>
+            </div>
+            <div class="mini" style="margin-top:14px">
+              <h5>Science or project prompt idea</h5>
+              <p>One prompt I can use in science or projects is…</p>
+            </div>
+            <div class="accent-box" style="margin-top:14px">
+              <p><strong>Teacher move:</strong> have students compare how the “role” changes across subjects while the deeper structure stays the same.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn secondary prev-btn">← Previous</button>
+          <button class="btn primary next-btn">Next lesson →</button>
+        </div>
+      </section>
+
+      <!-- Slide 5 -->
+      <section class="slide" data-title="Lesson 5 · Start and maintain a subject chat" data-subtitle="Create a reusable subject chat and reset it when it drifts.">
+        <div class="hero">
+          <div class="hero-meta">
+            <div class="chip">Suggested time · 25–35 min</div>
+            <div class="chip green">Students leave with: one reusable chat starter</div>
+          </div>
+          <h3>How to start and maintain a subject chat</h3>
+          <p>A long-running subject chat becomes useful only when the opening message is strong and the student keeps updating the context.</p>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <h4>Starter vs reset</h4>
+            <div class="two-col">
+              <div class="mini">
+                <h5>When starting the chat</h5>
+                <ul class="clean">
+                  <li>Name the subject and grade level.</li>
+                  <li>State the current unit, topic, or text.</li>
+                  <li>State what kind of help is allowed.</li>
+                  <li>Tell the tool how to end each response.</li>
+                </ul>
+              </div>
+              <div class="mini">
+                <h5>When the chat starts drifting</h5>
+                <ul class="clean">
+                  <li>Restate the exact goal for today.</li>
+                  <li>Paste the current problem, prompt, or paragraph.</li>
+                  <li>Say what you already tried.</li>
+                  <li>Reset the rules: hint first, answer later; short steps; end with a checkpoint.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="routine" style="margin-top:16px">
+              <div class="mini"><h5>Start</h5><p>State today’s goal and current topic.</p></div>
+              <div class="mini"><h5>Middle</h5><p>Use the help ladder when you get stuck.</p></div>
+              <div class="mini"><h5>Checkpoint</h5><p>Ask for a self-quiz or complete a teacher check.</p></div>
+              <div class="mini"><h5>End</h5><p>Summarize what you learned and what comes next.</p></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Build your subject chat</h4>
+            <div class="builder">
+              <div class="builder-grid">
+                <div class="field">
+                  <label for="l5-subject">Subject</label>
+                  <select id="l5-subject">
+                    <option>Math</option>
+                    <option>English</option>
+                    <option>Science</option>
+                    <option>Projects</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="l5-topic">Topic or unit</label>
+                  <input id="l5-topic" value="pi, circles, and geometry" />
+                </div>
+                <div class="field">
+                  <label for="l5-help">Allowed help</label>
+                  <input id="l5-help" value="hint first, then an example if I still need it" />
+                </div>
+                <div class="field">
+                  <label for="l5-ending">End each response with…</label>
+                  <input id="l5-ending" value="one clear next step for me to do on my own" />
+                </div>
+              </div>
+              <div class="inline-actions">
+                <button class="btn secondary" id="toggleReset">Show reset prompt</button>
+                <button class="btn primary" onclick="copyPrompt('lesson5Prompt')">Copy prompt</button>
+              </div>
+              <div class="quote" id="lesson5Prompt"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h4>Build your own subject chat</h4>
+          <div class="two-col">
+            <div class="mini"><h5>My subject and topic are…</h5></div>
+            <div class="mini"><h5>The kind of help I want this chat to give me is…</h5></div>
+            <div class="mini" style="grid-column:1 / -1"><h5>The rule I want at the end of every response is…</h5></div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn secondary prev-btn">← Previous</button>
+          <button class="btn primary next-btn">Next lesson →</button>
+        </div>
+      </section>
+
+      <!-- Slide 6 -->
+      <section class="slide" data-title="Lesson 6 · Self-quizzes and checkpoints" data-subtitle="Ask for practice and then prove learning.">
+        <div class="hero">
+          <div class="hero-meta">
+            <div class="chip">Suggested time · 30–40 min</div>
+            <div class="chip green">Students leave with: quiz-style prompt set</div>
+          </div>
+          <h3>Use self-quizzes and checkpoints</h3>
+          <p>The goal of a strong prompt is not only to get help. It is to move from help to proof.</p>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <h4>Good checkpoint requests</h4>
+            <ul class="clean">
+              <li>“Quiz me with 3 short questions, one at a time.”</li>
+              <li>“Give me one fresh problem that uses the same skill.”</li>
+              <li>“Ask me to explain the method in simple words.”</li>
+              <li>“Give me one easy, one medium, and one challenge problem.”</li>
+            </ul>
+            <h4 style="margin-top:18px">What to avoid</h4>
+            <ul class="clean">
+              <li>Long quizzes that students cannot finish in class.</li>
+              <li>Questions that drift away from the exact skill.</li>
+              <li>Answer keys before the student has tried.</li>
+              <li>Prompts with no clear way to check whether learning happened.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>Build a checkpoint prompt</h4>
+            <div class="builder">
+              <div class="builder-grid">
+                <div class="field">
+                  <label for="l6-topic">Skill or topic</label>
+                  <input id="l6-topic" value="finding circumference and area with pi" />
+                </div>
+                <div class="field">
+                  <label for="l6-mode">Mode</label>
+                  <select id="l6-mode">
+                    <option value="quiz">Short quiz</option>
+                    <option value="teachback">Teach-back</option>
+                    <option value="fresh">Fresh problem</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="l6-number">How many items?</label>
+                  <select id="l6-number">
+                    <option>3</option>
+                    <option selected>4</option>
+                    <option>5</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="l6-difficulty">Difficulty style</label>
+                  <select id="l6-difficulty">
+                    <option>easy to medium</option>
+                    <option>easy, medium, challenge</option>
+                    <option>just-right checkpoint</option>
+                  </select>
+                </div>
+              </div>
+              <div class="inline-actions">
+                <button class="btn primary" onclick="copyPrompt('lesson6Prompt')">Copy prompt</button>
+              </div>
+              <div class="quote" id="lesson6Prompt"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h4>Exit ticket</h4>
+          <div class="two-col">
+            <div class="mini"><h5>One prompt I can use when I need proof of learning is…</h5></div>
+            <div class="mini"><h5>The best kind of checkpoint for me is…</h5></div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn secondary prev-btn">← Previous</button>
+          <button class="btn primary next-btn">Next lesson →</button>
+        </div>
+      </section>
+
+      <!-- Slide 7 -->
+      <section class="slide" data-title="Lesson 7 · Independent workshop" data-subtitle="Use the system with real work while the teacher coaches and checks patterns.">
+        <div class="hero">
+          <div class="hero-meta">
+            <div class="chip">Suggested time · 35–45 min</div>
+            <div class="chip green">Students leave with: one solved real task</div>
+          </div>
+          <h3>Independent workshop and teacher facilitation</h3>
+          <p>This lesson is the bridge from rehearsal to real classroom use. Students bring an actual task and build prompts with minimal support.</p>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <h4>Teacher watch-fors</h4>
+            <ul class="clean">
+              <li>Students who keep omitting the exact topic or skill.</li>
+              <li>Students asking for answers instead of asking for support.</li>
+              <li>Students who never move from help to a checkpoint.</li>
+              <li>Students who need a human explanation because the chat has looped too long.</li>
+            </ul>
+
+            <h4 style="margin-top:18px">Student workshop routine</h4>
+            <ul class="clean">
+              <li>State the goal.</li>
+              <li>Write the first prompt.</li>
+              <li>Revise it if the response is weak.</li>
+              <li>Get help, then complete one proof task.</li>
+              <li>Save the best prompt in a personal playbook.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>Prompt doctor</h4>
+            <p>Choose the most common issue to show a coaching move.</p>
+            <div class="field">
+              <label for="l7-issue">Common prompt issue</label>
+              <select id="l7-issue">
+                <option value="topic">The student omitted the exact topic or skill.</option>
+                <option value="answer">The student asked for the answer.</option>
+                <option value="checkpoint">The student never asked for a checkpoint.</option>
+                <option value="loop">The chat has looped too long.</option>
+              </select>
+            </div>
+            <div class="coach-box" id="lesson7Coach"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h4>Teacher note-catcher</h4>
+          <div class="stack">
+            <div class="row"><strong>What I heard the student say</strong><div>What I noticed in the prompt · My coaching move</div></div>
+            <div class="row"><strong>Example line 1</strong><div>“I just asked it to do the problem.” → Missing help ladder → Coach student to rewrite as a hint-first prompt.</div></div>
+            <div class="row"><strong>Example line 2</strong><div>“It gave me a big explanation but I still don’t get it.” → No exact topic + no output rule → Coach student to restate topic and ask for simpler steps.</div></div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn secondary prev-btn">← Previous</button>
+          <button class="btn primary next-btn">Next lesson →</button>
+        </div>
+      </section>
+
+      <!-- Slide 8 -->
+      <section class="slide" data-title="Lesson 8 · Final challenge and personal prompt playbook" data-subtitle="Students leave with reusable prompts they understand, not just copied templates.">
+        <div class="hero">
+          <div class="hero-meta">
+            <div class="chip">Suggested time · 20–30 min</div>
+            <div class="chip green">Students leave with: a personal prompt playbook</div>
+          </div>
+          <h3>Final challenge and transfer</h3>
+          <p>Ask students to create one strong prompt for three different uses: getting unstuck, checking understanding, and starting a subject chat. Students should explain <strong>why</strong> each prompt is structured the way it is.</p>
+        </div>
+
+        <div class="card">
+          <h4>Personal prompt playbook</h4>
+          <div class="playbook">
+            <div class="mini">
+              <h5>Get unstuck</h5>
+              <textarea placeholder="Write your strongest ‘get unstuck’ prompt here…"></textarea>
+            </div>
+            <div class="mini">
+              <h5>Check understanding</h5>
+              <textarea placeholder="Write your strongest checkpoint or teach-back prompt here…"></textarea>
+            </div>
+            <div class="mini">
+              <h5>Start a subject chat</h5>
+              <textarea placeholder="Write your strongest subject chat starter here…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-grid" style="margin-top:18px">
+          <div class="card">
+            <h4>Student self-rubric</h4>
+            <div class="check-grid">
+              <label class="check-item"><input type="checkbox" /> <span>My prompt clearly says what I am studying.</span></label>
+              <label class="check-item"><input type="checkbox" /> <span>My prompt clearly says what kind of help I want.</span></label>
+              <label class="check-item"><input type="checkbox" /> <span>My prompt includes a rule or guardrail.</span></label>
+              <label class="check-item"><input type="checkbox" /> <span>My prompt asks for a next step or a checkpoint.</span></label>
+              <label class="check-item"><input type="checkbox" /> <span>I can explain why this prompt is stronger than a vague one.</span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Closing reflection</h4>
+            <p>Students can still use the future prompt generator app. This walkthrough teaches the judgment behind it.</p>
+            <div class="accent-box">
+              <p><strong>Share-out prompt:</strong> “What changed in the way you ask for help?”</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn secondary prev-btn">← Previous</button>
+          <button class="btn primary next-btn">Open appendix →</button>
+        </div>
+      </section>
+
+      <!-- Slide 9 -->
+      <section class="slide" data-title="Appendix · Quick prompt stems" data-subtitle="Copy-ready stems for hints, support, checkpoints, and reflection.">
+        <div class="hero">
+          <div class="hero-meta">
+            <div class="chip">Quick stems appendix</div>
+            <div class="chip green">Use these as starters, then improve them with context and rules.</div>
+          </div>
+          <h3>Quick prompt stems appendix</h3>
+          <p>These are the fast stems students can keep in their notebooks, classroom posters, or future prompt generator app.</p>
+        </div>
+
+        <div class="appendix-grid">
+          <div class="card">
+            <h4>Hint and support stems</h4>
+            <div class="stem-list">
+              <div class="stem"><span>Give me one hint, not the answer.</span><button class="tiny-copy" onclick="copyText('Give me one hint, not the answer.')">Copy</button></div>
+              <div class="stem"><span>Show me a similar example with different numbers.</span><button class="tiny-copy" onclick="copyText('Show me a similar example with different numbers.')">Copy</button></div>
+              <div class="stem"><span>Find the first mistake only.</span><button class="tiny-copy" onclick="copyText('Find the first mistake only.')">Copy</button></div>
+              <div class="stem"><span>Break this down into 3 smaller steps.</span><button class="tiny-copy" onclick="copyText('Break this down into 3 smaller steps.')">Copy</button></div>
+              <div class="stem"><span>Explain this in simpler words for my grade level.</span><button class="tiny-copy" onclick="copyText('Explain this in simpler words for my grade level.')">Copy</button></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Checkpoint and reflection stems</h4>
+            <div class="stem-list">
+              <div class="stem"><span>Quiz me with 3 short questions, one at a time.</span><button class="tiny-copy" onclick="copyText('Quiz me with 3 short questions, one at a time.')">Copy</button></div>
+              <div class="stem"><span>Give me one fresh problem to solve on my own.</span><button class="tiny-copy" onclick="copyText('Give me one fresh problem to solve on my own.')">Copy</button></div>
+              <div class="stem"><span>Ask me to explain the method in my own words.</span><button class="tiny-copy" onclick="copyText('Ask me to explain the method in my own words.')">Copy</button></div>
+              <div class="stem"><span>Tell me my next step after this.</span><button class="tiny-copy" onclick="copyText('Tell me my next step after this.')">Copy</button></div>
+              <div class="stem"><span>Help me summarize what I learned and what I still need to practice.</span><button class="tiny-copy" onclick="copyText('Help me summarize what I learned and what I still need to practice.')">Copy</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h4>Where this goes next in Centum Stack</h4>
+          <div class="two-col">
+            <div class="mini">
+              <h5>Today</h5>
+              <p>Students learn the judgment and language behind strong prompts.</p>
+            </div>
+            <div class="mini">
+              <h5>Next</h5>
+              <p>The future Centum prompt builder can automate these patterns without removing student understanding.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn secondary prev-btn">← Previous</button>
+          <button class="btn primary" onclick="goToSlide(0)">Back to overview ↑</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const navLinks = [...document.querySelectorAll('.nav-link')];
+    const progressFill = document.getElementById('progressFill');
+    const progressCount = document.getElementById('progressCount');
+    const progressLabel = document.getElementById('progressLabel');
+    const slideTitle = document.getElementById('slideTitle');
+    const slideSubtitle = document.getElementById('slideSubtitle');
+    const toast = document.getElementById('toast');
+    const STORAGE_KEY = 'centum-student-prompt-walkthrough-slide';
+    let current = 0;
+    let toastTimer = null;
+
+    const ladderContentByKey = {
+      hint: {
+        title: '1. Hint',
+        description: 'Ask for one clue about the first step.',
+        prompt: 'Do not solve this. Give me one hint about the first step only. Then ask me what I think comes next.'
+      },
+      example: {
+        title: '2. Similar example',
+        description: 'Ask for a parallel problem with different numbers.',
+        prompt: 'Show me a similar problem with different numbers and solve that one step by step. Then give me my original problem back unsolved.'
+      },
+      check: {
+        title: '3. Check my work',
+        description: 'Ask the tool to find the first mistake only.',
+        prompt: 'Here is my work. Find the first mistake only and explain why that step is incorrect. Do not finish the whole problem.'
+      },
+      quiz: {
+        title: '4. Quiz me',
+        description: 'Ask for a fresh problem or mini-checkpoint.',
+        prompt: 'Give me one fresh problem that uses the same skill. Wait for my answer, then tell me if I am correct and what I should review.'
+      }
+    };
+
+    const coachMoves = {
+      topic: {
+        issue: 'The student omitted the exact topic or skill.',
+        move: 'Coach move: ask the student to say the exact unit, topic, or skill out loud before typing. Example rewrite: “I am studying circumference and area with pi. Help me understand the difference between them.”'
+      },
+      answer: {
+        issue: 'The student asked for the answer.',
+        move: 'Coach move: send the student back to the help ladder. Replace “What is the answer?” with “Give me one hint about the first step only.”'
+      },
+      checkpoint: {
+        issue: 'The student never asked for a checkpoint.',
+        move: 'Coach move: add a proof step. Example rewrite: “After helping me, quiz me with one fresh problem so I can prove I understand it.”'
+      },
+      loop: {
+        issue: 'The chat has looped too long.',
+        move: 'Coach move: use a reset prompt or switch to human support. Example rewrite: “Reset this chat. I am working on… I need help with… Keep the help to…”'
+      }
+    };
+
+    const piCulturePrompt = `I am learning about pi. Help me understand why pi matters by connecting circles, measurement, architecture, art, or patterns to a culture, place, or tradition.
+Do not turn this into a long report. Give me 3 short culturally connected ways of seeing pi, then ask me which one I want to explore further, then give me one simple follow-up question or mini-problem.`;
+
+    function showToast(message) {
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1800);
+    }
+
+    function getTitle(index) {
+      return slides[index]?.dataset.title || `Slide ${index + 1}`;
+    }
+
+    function clampIndex(index) {
+      return Math.max(0, Math.min(index, slides.length - 1));
+    }
+
+    function persistSlide(index) {
+      try {
+        localStorage.setItem(STORAGE_KEY, String(index));
+      } catch (error) {
+        // ignore storage issues in restricted contexts
+      }
+      const hash = `slide-${index + 1}`;
+      if (window.location.hash !== `#${hash}`) {
+        history.replaceState(null, '', `#${hash}`);
+      }
+    }
+
+    function goToSlide(index, options = {}) {
+      current = clampIndex(index);
+      slides.forEach((slide, i) => {
+        const active = i === current;
+        slide.classList.toggle('active', active);
+        slide.setAttribute('aria-hidden', String(!active));
+      });
+
+      navLinks.forEach((link, i) => {
+        const active = i === current;
+        link.classList.toggle('active', active);
+        link.setAttribute('aria-current', active ? 'step' : 'false');
+      });
+
+      updateMeta();
+      persistSlide(current);
+
+      if (options.focusSlide) {
+        slides[current]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function updateMeta() {
+      const slide = slides[current];
+      const ratio = slides.length > 1 ? (current / (slides.length - 1)) * 100 : 100;
+      progressFill.style.width = `${ratio}%`;
+      progressCount.textContent = `${current + 1} / ${slides.length}`;
+      progressLabel.textContent = getTitle(current);
+      slideTitle.textContent = slide.dataset.title;
+      slideSubtitle.textContent = slide.dataset.subtitle;
+    }
+
+    function indexFromHash() {
+      const match = window.location.hash.match(/slide-(\d+)/);
+      if (!match) return null;
+      return clampIndex(Number(match[1]) - 1);
+    }
+
+    function indexFromStorage() {
+      try {
+        const value = localStorage.getItem(STORAGE_KEY);
+        if (value === null) return null;
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? clampIndex(parsed) : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    async function copyText(text) {
+      const value = String(text || '').trim();
+      if (!value) {
+        showToast('Nothing to copy yet.');
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const helper = document.createElement('textarea');
+          helper.value = value;
+          helper.setAttribute('readonly', 'readonly');
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          helper.style.left = '-9999px';
+          document.body.appendChild(helper);
+          helper.focus();
+          helper.select();
+          document.execCommand('copy');
+          document.body.removeChild(helper);
+        }
+        showToast('Prompt copied.');
+      } catch (error) {
+        showToast('Copy failed. Select and copy manually.');
+      }
+    }
+    window.copyText = copyText;
+
+    function copyPrompt(id) {
+      const element = document.getElementById(id);
+      const text = element ? (element.innerText || element.textContent || '') : '';
+      copyText(text);
+    }
+    window.copyPrompt = copyPrompt;
+
+    navLinks.forEach((link) => {
+      link.addEventListener('click', () => goToSlide(Number(link.dataset.slide), { focusSlide: true }));
+    });
+
+    document.querySelectorAll('.prev-btn').forEach((btn) => btn.addEventListener('click', () => goToSlide(current - 1, { focusSlide: true })));
+    document.querySelectorAll('.next-btn').forEach((btn) => btn.addEventListener('click', () => goToSlide(current + 1, { focusSlide: true })));
+    document.getElementById('prevTop').addEventListener('click', () => goToSlide(current - 1, { focusSlide: true }));
+    document.getElementById('nextTop').addEventListener('click', () => goToSlide(current + 1, { focusSlide: true }));
+
+    document.addEventListener('keydown', (event) => {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      const typing = ['input', 'textarea', 'select'].includes(tag) || document.activeElement?.isContentEditable;
+      if (typing) return;
+      if (event.key === 'ArrowRight' || event.key === 'PageDown') goToSlide(current + 1, { focusSlide: true });
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') goToSlide(current - 1, { focusSlide: true });
+      if (event.key === 'Home') goToSlide(0, { focusSlide: true });
+      if (event.key === 'End') goToSlide(slides.length - 1, { focusSlide: true });
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hashIndex = indexFromHash();
+      if (hashIndex !== null && hashIndex !== current) {
+        goToSlide(hashIndex);
+      }
+    });
+
+    function updateLesson2() {
+      const role = document.getElementById('l2-role').value;
+      const grade = document.getElementById('l2-grade').value.trim();
+      const task = document.getElementById('l2-task').value.trim();
+      const rules = document.getElementById('l2-rules').value.trim();
+      const output = document.getElementById('l2-output').value.trim();
+      document.getElementById('lesson2Prompt').textContent = `You are my ${role}.
+${grade}
+${task}
+${rules}
+${output}`;
+    }
+
+    function resetLesson2() {
+      document.getElementById('l2-role').value = 'middle-school math coach';
+      document.getElementById('l2-grade').value = 'I am in grade 7 studying geometry and circles.';
+      document.getElementById('l2-task').value = 'Help me understand what pi means and how it shows up in circle problems.';
+      document.getElementById('l2-rules').value = 'Do not give me everything at once. Give me one short explanation, then one example, then one question.';
+      document.getElementById('l2-output').value = 'Please answer in simple steps and end with my next step.';
+      updateLesson2();
+    }
+    window.resetLesson2 = resetLesson2;
+
+    ['l2-role','l2-grade','l2-task','l2-rules','l2-output'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateLesson2);
+    });
+
+    function setLadder(key) {
+      document.querySelectorAll('[data-ladder]').forEach((btn) => btn.classList.toggle('active', btn.dataset.ladder === key));
+      const data = ladderContentByKey[key];
+      document.getElementById('ladderContent').innerHTML = `
+        <div class="mini"><h5>${data.title}</h5><p>${data.description}</p></div>
+        <div class="quote light" id="ladderPrompt">${data.prompt}</div>
+        <div class="inline-actions"><button class="btn primary" type="button" onclick="copyText(document.getElementById('ladderPrompt').innerText)">Copy this ladder prompt</button></div>
+      `;
+    }
+    document.querySelectorAll('[data-ladder]').forEach((btn) => btn.addEventListener('click', () => setLadder(btn.dataset.ladder)));
+
+    document.querySelectorAll('.subject-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.subject-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.subject-panel').forEach((panel) => panel.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+      });
+    });
+
+    let showingReset = false;
+    function updateLesson5() {
+      const subject = document.getElementById('l5-subject').value;
+      const topic = document.getElementById('l5-topic').value.trim();
+      const help = document.getElementById('l5-help').value.trim();
+      const ending = document.getElementById('l5-ending').value.trim();
+
+      const starter = `You are my ${subject.toLowerCase()} coach.
+I am working on ${topic}.
+The kind of help I want is: ${help}.
+Keep your help short, specific, and connected to what I am studying.
+End each response with ${ending}.`;
+      const reset = `Reset this chat. I am not asking for a broad explanation.
+I am currently working on ${topic}.
+What I need right now is ${help}.
+Please keep your help to this exact goal.
+Do not go beyond that. End with ${ending}.`;
+      document.getElementById('lesson5Prompt').textContent = showingReset ? reset : starter;
+      document.getElementById('toggleReset').textContent = showingReset ? 'Show starter prompt' : 'Show reset prompt';
+    }
+    ['l5-subject','l5-topic','l5-help','l5-ending'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateLesson5);
+    });
+    document.getElementById('toggleReset').addEventListener('click', () => {
+      showingReset = !showingReset;
+      updateLesson5();
+    });
+
+    function updateLesson6() {
+      const topic = document.getElementById('l6-topic').value.trim();
+      const mode = document.getElementById('l6-mode').value;
+      const number = document.getElementById('l6-number').value;
+      const difficulty = document.getElementById('l6-difficulty').value;
+
+      let prompt = '';
+      if (mode === 'quiz') {
+        prompt = `I am studying ${topic}.
+Make me a short checkpoint with ${number} questions in a ${difficulty} pattern. Ask one at a time.
+After each answer, tell me whether I am correct, explain briefly why, and adjust the difficulty if needed.
+Do not move too fast. End by telling me whether I seem ready for the teacher checkpoint or whether I should review one more time.`;
+      } else if (mode === 'teachback') {
+        prompt = `I think I understand ${topic}.
+Ask me ${number} short questions that make me explain the idea in my own words.
+Do not ask trick questions. Ask questions that reveal whether I really understand the concept and the steps.`;
+      } else {
+        prompt = `I am studying ${topic}.
+Give me one fresh problem that uses the same skill in a ${difficulty} way.
+Wait for my answer before you explain anything else. If I am stuck, give one hint first.`;
+      }
+      document.getElementById('lesson6Prompt').textContent = prompt;
+    }
+    ['l6-topic','l6-mode','l6-number','l6-difficulty'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateLesson6);
+    });
+
+    function updateLesson7() {
+      const key = document.getElementById('l7-issue').value;
+      const data = coachMoves[key];
+      document.getElementById('lesson7Coach').innerHTML = `<div class="score-pill">!</div> <strong style="display:block;margin:10px 0 6px 0">${data.issue}</strong><div style="color:#486075;line-height:1.7">${data.move}</div>`;
+    }
+    document.getElementById('l7-issue').addEventListener('input', updateLesson7);
+
+    updateLesson2();
+    setLadder('hint');
+    updateLesson5();
+    updateLesson6();
+    updateLesson7();
+
+    const initialIndex = indexFromHash() ?? indexFromStorage() ?? 0;
+    goToSlide(initialIndex);
+  </script>
+</body>
+</html>
